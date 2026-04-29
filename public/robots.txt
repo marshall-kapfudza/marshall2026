@@ -1,0 +1,26 @@
+# robots.txt for Marshall Kapfudza - Full-Stack Developer Portfolio
+# Based in Jersey City, NJ | Available Worldwide
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /temp/
+Disallow: /backup/
+Disallow: /*?utm_source=   # Optional: clean tracking parameters if needed
+Disallow: /*?fbclid=       # Optional: block common social trackers
+
+# Allow essential assets for proper rendering
+Allow: *.js
+Allow: *.css
+Allow: *.png
+Allow: *.jpg
+Allow: *.jpeg
+Allow: *.svg
+Allow: *.webp
+
+# Sitemap reference (highly recommended)
+Sitemap: https://www.marshallkapfudza.com/sitemap.xml
