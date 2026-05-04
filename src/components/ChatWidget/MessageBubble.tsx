@@ -10,10 +10,14 @@ type Message = {
 
 export default function MessageBubble({ 
   message, 
-  onOptionClick 
+  onOptionClick,
+  isLight,
+  disabled,
 }: { 
   message: Message;
   onOptionClick: (opt: string) => void;
+  isLight: boolean;
+  disabled: boolean;
 }) {
   const isBot = message.role === 'bot';
 
@@ -21,14 +25,15 @@ export default function MessageBubble({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
       className={`flex ${isBot ? 'justify-start' : 'justify-end'}`}
     >
-      <div className={`max-w-[85%] ${isBot ? '' : ''}`}>
+      <div className="max-w-[85%]">
         {/* Bubble */}
         <div className={`
           px-4 py-3 rounded-2xl text-sm leading-relaxed
           ${isBot 
-            ? 'bg-white/10 text-white/90 rounded-tl-sm' 
+            ? `${isLight ? 'bg-gray-100 text-gray-800' : 'bg-white/10 text-white/90'} rounded-tl-sm` 
             : 'bg-purple-600 text-white rounded-tr-sm'
           }
         `}>
@@ -42,9 +47,15 @@ export default function MessageBubble({
               <button
                 key={opt}
                 onClick={() => onOptionClick(opt)}
-                className="px-3 py-1.5 text-xs bg-white/5 hover:bg-white/10 
-                           text-white/70 hover:text-white border border-white/10 
-                           rounded-full transition-all"
+                disabled={disabled}
+                className={`
+                  px-3 py-1.5 text-xs border rounded-full transition-all
+                  ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                  ${isLight 
+                    ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200' 
+                    : 'bg-white/5 hover:bg-white/10 text-white/70 border-white/10'
+                  }
+                `}
               >
                 {opt}
               </button>
