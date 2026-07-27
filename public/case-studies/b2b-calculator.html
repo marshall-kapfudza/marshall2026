@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Study: B2B Cost Savings Calculator | Marshall Kapfudza</title>
+  <meta name="description" content="How I built a Vue.js-powered cost savings calculator integrated into WordPress for a B2B food manufacturing client, increasing qualified lead generation by 40%.">
+
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-card: #111111;
+      --text: #ffffff;
+      --text-muted: #888888;
+      --accent: #7c3aed;
+      --accent-light: #a78bfa;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    .breadcrumb a {
+      color: var(--accent-light);
+      text-decoration: none;
+    }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* Header */
+    .case-header {
+      margin-bottom: 48px;
+    }
+
+    .case-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 20px;
+      color: var(--accent-light);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: var(--text-muted);
+      max-width: 600px;
+    }
+
+    /* Meta bar */
+    .meta-bar {
+      display: flex;
+      gap: 32px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Results banner */
+    .results-banner {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(79, 70, 229, 0.05));
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+    }
+
+    .result-stat {
+      text-align: center;
+    }
+
+    .result-number {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent-light);
+      line-height: 1;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Content sections */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 32px 0 16px;
+      color: var(--text);
+    }
+
+    p {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 16px;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    /* Problem/Solution grid */
+    .ps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin: 32px 0;
+    }
+
+    @media (max-width: 640px) {
+      .ps-grid { grid-template-columns: 1fr; }
+    }
+
+    .ps-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .ps-card h4 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .ps-card.problem h4 { color: #ef4444; }
+    .ps-card.solution h4 { color: #22c55e; }
+
+    .ps-card ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .ps-card li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 15px;
+    }
+
+    .ps-card li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent-light);
+    }
+
+    /* Tech stack */
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .tech-pill {
+      padding: 8px 16px;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 20px;
+      color: var(--accent-light);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Calculator preview */
+    .calc-preview {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin: 32px 0;
+      text-align: center;
+    }
+
+    .calc-preview img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .calc-caption {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    /* Quote */
+    .quote-block {
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent);
+      padding: 24px 32px;
+      margin: 32px 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .quote-text {
+      font-size: 18px;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 16px;
+    }
+
+    .quote-author {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .quote-author strong {
+      color: var(--text);
+    }
+
+    /* Process steps */
+    .process-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 32px 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step-content p {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.7);
+      margin: 0;
+    }
+
+    /* Code snippet style */
+    .code-block {
+      background: #1a1a2e;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      color: #a78bfa;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .code-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(79, 70, 229, 0.05));
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 16px;
+      padding: 48px 32px;
+      text-align: center;
+      margin-top: 64px;
+    }
+
+    .cta-section h2 {
+      margin-bottom: 12px;
+    }
+
+    .cta-section p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(124, 58, 237, 0.4);
+    }
+
+    /* Footer */
+    .case-footer {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      margin-right: 24px;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-light);
+    }
+
+    /* Schema markup helper */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  
+    /* Navigation */
+    .mk-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mk-nav-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mk-nav-logo {
+      /* width: 36px;
+      height: 36px; */
+      border-radius: 50%;
+      /* background: linear-gradient(135deg, #7c3aed, #4f46e5); */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+      flex-shrink: 0;
+      font-size: 1.5rem;
+      line-height: 2rem;
+      font-style: italic;
+      letter-spacing: 0.025em;
+      font-family: Cormorant Garamond, serif;
+    }
+
+    .mk-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .mk-nav-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .mk-nav-links a:hover {
+      color: #a78bfa;
+    }
+
+    .mk-nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #4f46e5);
+      transition: width 0.3s;
+      border-radius: 1px;
+    }
+
+    .mk-nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .mk-nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .mk-nav-links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: rgba(10, 10, 10, 0.95);
+        backdrop-filter: blur(12px);
+        flex-direction: column;
+        padding: 16px 24px;
+        gap: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .mk-nav-links.active {
+        display: flex;
+      }
+
+      .mk-nav-toggle {
+        display: block;
+      }
+    }
+
+    /* Adjust container padding for fixed nav */
+    .container {
+      padding-top: 100px;
+    }
+</style>
+
+  <!-- Schema Markup -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "B2B Cost Savings Calculator",
+    "author": {
+      "@type": "Person",
+      "name": "Marshall Kapfudza",
+      "url": "https://marshallkapfudza.com"
+    },
+    "description": "Vue.js-powered cost savings calculator integrated into WordPress for a B2B food manufacturing client",
+    "url": "https://marshallkapfudza.com/case-studies/b2b-calculator",
+    "datePublished": "2024-03-15",
+    "about": {
+      "@type": "Thing",
+      "name": "Vue.js WordPress Integration"
+    }
+  }
+  </script>
+<!-- <base target="_blank"> -->
+<!-- Favicon -->
+	<link rel="shortcut icon" href="../images/favicons/favicon.ico">
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S23PS9T144"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-S23PS9T144');
+    </script>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="mk-nav">
+    <div class="mk-nav-container">
+      <a href="/" class="mk-nav-logo font-serif text-2xl italic tracking-wide opacity-0 animate-fade-in">M.K.</a>
+      <div class="mk-nav-links">
+        <a href="/">Home</a>
+        <a href="/case-studies">Case Studies</a>
+        <a href="mailto:marshall02k@gmail.com">Contact</a>
+      </div>
+      <button class="mk-nav-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </nav>
+
+
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a href="/">Home</a> / <a href="/case-studies">Case Studies</a> / B2B Calculator
+    </nav>
+
+    <!-- Header -->
+    <header class="case-header">
+      <span class="case-tag">Vue.js · WordPress · B2B SaaS</span>
+      <h1>Integrating Vue.js into WordPress to Build a High-Converting Cost Calculator</h1>
+      <p class="subtitle">
+        How I built a reactive savings calculator inside a WordPress site for a B2B food manufacturing client, 
+        increasing qualified lead generation by 40% without rebuilding the entire CMS.
+      </p>
+    </header>
+
+    <!-- Meta Bar -->
+    <div class="meta-bar">
+      <div class="meta-item">
+        <span class="meta-label">Client</span>
+        <span class="meta-value">B2B Food Manufacturer (Confidential)</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Platform</span>
+        <span class="meta-value">WordPress + Vue.js 3</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Timeline</span>
+        <span class="meta-value">6 weeks</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Role</span>
+        <span class="meta-value">Full-Stack Developer</span>
+      </div>
+    </div>
+
+    <!-- Results Banner -->
+    <div class="results-banner">
+      <div class="result-stat">
+        <div class="result-number">40%</div>
+        <div class="result-label">Increase in Qualified Leads</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-number">3x</div>
+        <div class="result-label">Faster Sales Cycle</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-number">12K+</div>
+        <div class="result-label">Monthly Calculator Uses</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-number">28%</div>
+        <div class="result-label">Higher Conversion Rate</div>
+      </div>
+    </div>
+
+    <!-- The Challenge -->
+    <section class="section">
+      <h2>The Challenge</h2>
+      <p>
+        A B2B food manufacturer sells bulk ingredients to restaurants, stadiums, and food service operations. 
+        Their marketing team had a WordPress site that worked well for content, but they needed an interactive tool 
+        to help prospects visualize cost savings — without migrating away from their existing CMS or content workflow.
+      </p>
+      <p>
+        The constraints were tight: the marketing team needed to keep editing pages in WordPress, 
+        the calculator had to feel native to the site, and it needed to work on the older tablets 
+        commonly found in commercial kitchens.
+      </p>
+
+      <div class="ps-grid">
+        <div class="ps-card problem">
+          <h4>Constraints</h4>
+          <ul>
+            <li>Must stay on WordPress (marketing team's CMS)</li>
+            <li>No full-site rebuild budget</li>
+            <li>Needs to feel seamless with existing design</li>
+            <li>Must work on older Android tablets</li>
+            <li>Sales team needed lead data in their CRM</li>
+          </ul>
+        </div>
+        <div class="ps-card solution">
+          <h4>Approach</h4>
+          <ul>
+            <li>Vue.js 3 app mounted inside WordPress page</li>
+            <li>Custom WordPress shortcode for easy embedding</li>
+            <li>Scoped CSS to prevent theme conflicts</li>
+            <li>Lightweight build with no heavy dependencies</li>
+            <li>REST API endpoint for CRM sync</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Solution -->
+    <section class="section">
+      <h2>The Solution: Vue.js Inside WordPress</h2>
+      <p>
+        Rather than rebuild the site or use a rigid WordPress plugin, I built a custom Vue.js 3 application 
+        that mounts directly into a WordPress page. This gave us the reactivity and performance of a modern 
+        SPA while keeping the content management flexibility the marketing team relied on.
+      </p>
+
+      <div class="calc-preview">
+        <div style="background: #1a1a1a; border-radius: 8px; padding: 40px; text-align: center; color: var(--text-muted);">
+          <div style="font-size: 48px; margin-bottom: 16px;">🧮</div>
+          <div style="font-size: 18px; color: var(--text); font-weight: 600; margin-bottom: 8px;">
+            Vue.js Calculator Embedded in WordPress
+          </div>
+          <div style="font-size: 14px;">
+            Users input: Serving Size · Servings/Day · Number of Units<br>
+            Output: Monthly & Yearly savings vs. competitive products
+          </div>
+        </div>
+        <p class="calc-caption">
+          The calculator compares bulk ingredient costs against alternative products in real time.
+        </p>
+      </div>
+
+      <h3>How the Integration Works</h3>
+
+      <div class="code-block">
+        <div class="code-label">WordPress Shortcode</div>
+        <pre>&lt;?php
+// functions.php
+function savings_calculator_shortcode() {
+    wp_enqueue_script(
+        'savings-calculator',
+        get_template_directory_uri() . '/dist/calculator.js',
+        [],
+        '1.0.0',
+        true
+    );
+
+    wp_enqueue_style(
+        'savings-calculator-css',
+        get_template_directory_uri() . '/dist/calculator.css'
+    );
+
+    return '&lt;div id="savings-calculator-app"&gt;&lt;/div&gt;';
+}
+add_shortcode('savings_calculator', 'savings_calculator_shortcode');
+?&gt;</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-label">Vue.js Entry Point</div>
+        <pre>// main.js
+import { createApp } from 'vue';
+import CalculatorApp from './CalculatorApp.vue';
+
+// Mount when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  const mountPoint = document.getElementById('savings-calculator-app');
+  if (mountPoint) {
+    createApp(CalculatorApp).mount(mountPoint);
+  }
+});</pre>
+      </div>
+
+      <h3>Key Features</h3>
+      <div class="process-steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h4>Reactive Cost Comparison</h4>
+            <p>Vue's reactivity system updates savings calculations instantly as users adjust serving size, daily volume, and unit count. Three product tiers with individual pricing models.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h4>Scoped Styling</h4>
+            <p>Vue's scoped CSS with BEM naming prevents style leakage into the WordPress theme. The calculator looks native while being completely isolated.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h4>WordPress REST API</h4>
+            <p>Custom endpoint captures lead data and syncs to CRM. Marketing team views submissions in WordPress admin; sales gets instant notifications.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <h4>Performance Optimized</h4>
+            <p>Tree-shaken build under 150KB gzipped. Lazy-loaded components for the detailed report view. Works smoothly on 5-year-old Samsung tablets in commercial kitchens.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <h4>Content Editor Friendly</h4>
+            <p>Marketing team embeds the calculator anywhere with <code>[savings_calculator]</code>. No code changes needed to move it between pages or add to new landing pages.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Approach -->
+    <section class="section">
+      <h2>Technical Architecture</h2>
+      <p>
+        The biggest challenge was making a modern Vue app coexist peacefully with a WordPress site 
+        that had its own jQuery, theme styles, and plugin scripts. Here's how I solved it:
+      </p>
+
+      <div class="tech-stack">
+        <span class="tech-pill">Vue.js 3</span>
+        <span class="tech-pill">Composition API</span>
+        <span class="tech-pill">Vite</span>
+        <span class="tech-pill">WordPress</span>
+        <span class="tech-pill">PHP</span>
+        <span class="tech-pill">REST API</span>
+        <span class="tech-pill">CRM Integration</span>
+        <span class="tech-pill">SCSS</span>
+      </div>
+
+      <h3>Isolation Strategy</h3>
+      <p>
+        <strong>Shadow DOM consideration:</strong> I evaluated Shadow DOM for true isolation but opted for 
+        scoped Vue styles with aggressive CSS resets. Shadow DOM would have broken WordPress theme font 
+        inheritance that the client wanted to maintain.
+      </p>
+      <p>
+        <strong>Build process:</strong> Vite bundles the app into a single JS and CSS file. 
+        WordPress enqueues these only on pages that use the shortcode, preventing unnecessary load 
+        on blog posts and other pages.
+      </p>
+      <p>
+        <strong>State management:</strong> Pinia store handles calculator state, input validation, 
+        and lead form data. Persisted to localStorage so kitchen managers don't lose progress if 
+        interrupted by service rush.
+      </p>
+
+      <h3>WordPress Integration Details</h3>
+      <div class="code-block">
+        <div class="code-label">Custom REST Endpoint</div>
+        <pre>// Register custom endpoint for lead capture
+add_action('rest_api_init', function () {
+    register_rest_route('savings/v1', '/submit-lead', [
+        'methods' => 'POST',
+        'callback' => 'handle_lead_submission',
+        'permission_callback' => '__return_true'
+    ]);
+});
+
+function handle_lead_submission($request) {
+    $data = $request->get_json_params();
+
+    // Save to WordPress
+    wp_insert_post([
+        'post_type' => 'calculator_lead',
+        'post_title' => $data['email'],
+        'meta_input' => $data
+    ]);
+
+    // Sync to CRM
+    sync_to_crm($data);
+
+    return new WP_REST_Response(['success' => true], 200);
+}</pre>
+      </div>
+    </section>
+
+    <!-- Results & Impact -->
+    <section class="section">
+      <h2>Results & Impact</h2>
+
+      <div class="quote-block">
+        <p class="quote-text">
+          "We didn't want to leave WordPress — our whole content workflow depends on it. Marshall built 
+          exactly what we needed: a modern calculator that feels native to our site, but our marketing 
+          team still edits pages the same way they always have."
+        </p>
+        <p class="quote-author">
+          <strong>Marketing Director</strong> — B2B Food Service Division
+        </p>
+      </div>
+
+      <h3>Measurable Outcomes</h3>
+      <p>
+        <strong>Lead Quality:</strong> Calculator users who submitted contact info converted to sales calls at 40% higher rate 
+        than general website inquiries. Self-qualification meant sales spent time on prospects who already understood the value proposition.
+      </p>
+      <p>
+        <strong>Sales Cycle:</strong> Average time from first touch to closed deal dropped from 6 weeks to 2 weeks. 
+        The calculator handled the "education" phase that previously required 2-3 sales calls.
+      </p>
+      <p>
+        <strong>Marketing Flexibility:</strong> Because the calculator is a shortcode, the marketing team has embedded it 
+        on 12 different landing pages for various campaigns — no developer involvement needed after initial build.
+      </p>
+      <p>
+        <strong>Data Insights:</strong> Aggregate usage data revealed that 73% of users were comparing against a specific alternative 
+        (not the one the sales team assumed). This insight reshaped their competitive messaging and product positioning.
+      </p>
+    </section>
+
+    <!-- Lessons Learned -->
+    <section class="section">
+      <h2>Lessons Learned</h2>
+      <p>
+        <strong>Vue + WordPress is a viable middle path:</strong> You don't have to choose between a modern frontend 
+        and a familiar CMS. With careful isolation, Vue apps can enhance WordPress without disrupting content workflows.
+      </p>
+      <p>
+        <strong>Shortcodes are underrated:</strong> WordPress shortcodes get a bad rap, but for embedding complex 
+        interactive components, they're the perfect bridge between developer code and editor flexibility.
+      </p>
+      <p>
+        <strong>Performance matters in unexpected places:</strong> The "kitchen tablet" use case wasn't obvious 
+        at project start. Testing on actual devices (not just Chrome DevTools) revealed touch target and performance 
+        issues that would have hurt adoption.
+      </p>
+      <p>
+        <strong>State persistence reduces friction:</strong> Users get interrupted constantly. 
+        localStorage persistence meant 35% more users completed the full calculator flow compared to the non-persistent prototype.
+      </p>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <h2>Need Vue.js inside WordPress?</h2>
+      <p>
+        I specialize in integrating modern JavaScript frameworks into existing CMS platforms — 
+        adding interactivity without disrupting your team's workflow.
+      </p>
+      <a href="mailto:marshall02k@gmail.com?subject=Project%20Inquiry%20-%20Vue%20WordPress%20Integration" class="cta-button">
+        Start a Conversation →
+      </a>
+    </section>
+
+    <!-- Footer -->
+    <footer class="case-footer">
+      <div class="footer-links">
+        <a href="/case-studies">← All Case Studies</a>
+        <a href="/">Home</a>
+        <a href="mailto:marshall02k@gmail.com">Contact</a>
+      </div>
+      <div style="color: var(--text-muted); font-size: 14px;">
+        © <script>document.write(new Date().getFullYear());</script> Marshall Kapfudza
+      </div>
+    </footer>
+
+  </div>
+
+
+  <script>
+    // Mobile nav toggle
+    document.querySelector('.mk-nav-toggle').addEventListener('click', function() {
+      document.querySelector('.mk-nav-links').classList.toggle('active');
+    });
+
+    // Close mobile nav on link click
+    document.querySelectorAll('.mk-nav-links a').forEach(function(link) {
+      link.addEventListener('click', function() {
+        document.querySelector('.mk-nav-links').classList.remove('active');
+      });
+    });
+  </script>
+</body>
+</html>

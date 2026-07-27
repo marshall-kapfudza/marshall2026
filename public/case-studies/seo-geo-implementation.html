@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study: WordPress SEO & GEO Implementation | Marshall Kapfudza</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Favicon -->
+	<link rel="shortcut icon" href="../images/favicons/favicon.ico">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-dark': '#0a0a0a',
+                        'brand-darker': '#050505',
+                        'brand-charcoal': '#111111',
+                        'brand-surface': '#1a1a1a',
+                        'brand-surface-light': '#222222',
+                        'brand-border': '#2a2a2a',
+                        'brand-accent': '#e8e8e8',
+                        'brand-muted': '#888888',
+                        'brand-green': '#22c55e',
+                        'brand-blue': '#3b82f6',
+                        'brand-purple': '#8b5cf6',
+                        'brand-orange': '#f97316',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'display': ['Space Grotesk', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #e8e8e8;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #e8e8e8 0%, #888888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(42, 42, 42, 0.8);
+        }
+
+        .metric-card {
+            background: linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
+            border: 1px solid #2a2a2a;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: #3a3a3a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+
+        .chart-container {
+            background: linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
+            border: 1px solid #2a2a2a;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #22c55e 0%, #3b82f6 100%);
+        }
+
+        .seo-score-ring {
+            background: conic-gradient(#22c55e var(--score), #1a1a1a var(--score));
+        }
+
+        .geo-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #e8e8e8;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tab-active {
+            background: #1a1a1a;
+            border-color: #3a3a3a;
+            color: #e8e8e8;
+        }
+
+        .heatmap-cell {
+            transition: all 0.2s ease;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        nav .text-brand-accent, footer .text-brand-accent {
+            font-family: Cormorant Garamond, serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            font-weight: 100;
+            letter-spacing: -0.1em;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a2a;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a3a3a;
+        }
+
+        /* custom */
+        @media (width >= 1200px) {
+            .pll-1 {
+                padding-left: 1rem;
+            }
+        }
+
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-S23PS9T144"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-S23PS9T144');
+    </script>
+</head>
+<body class="min-h-screen bg-brand-dark">
+    <!-- In your HTML/JSX -->
+    <div id="marshall-chat"></div>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-xl border-b border-brand-border/50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="/" class="font-display text-xl font-bold tracking-tight">Marshall<!--<span class="text-brand-muted">K.</span> --></a>
+            <div class="hidden md:flex items-center gap-8 text-sm">
+                <a href="/" class="nav-link text-brand-muted hover:text-brand-accent transition-colors">Home</a>
+                <a href="#overview" onclick="event.preventDefault(); smoothScrollTo('overview')" class="nav-link text-brand-muted hover:text-brand-accent transition-colors cursor-pointer">Overview</a>
+                <a href="#dashboard" onclick="event.preventDefault(); smoothScrollTo('dashboard')" class="nav-link text-brand-muted hover:text-brand-accent transition-colors cursor-pointer">Dashboard</a>
+                <a href="#results" onclick="event.preventDefault(); smoothScrollTo('results')" class="nav-link text-brand-muted hover:text-brand-accent transition-colors cursor-pointer">Results</a>
+                <a href="#contact" onclick="event.preventDefault(); smoothScrollTo('contact')" class="px-5 py-2 bg-brand-accent text-brand-dark font-medium rounded-full hover:bg-white transition-colors cursor-pointer">Start a Project</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 px-6 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-brand-charcoal/50 to-transparent"></div>
+        <div class="absolute top-20 right-0 w-96 h-96 bg-brand-green/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-brand-blue/5 rounded-full blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="scroll-reveal">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3 py-1 text-xs font-medium bg-brand-green/10 text-brand-green rounded-full border border-brand-green/20">Case Study</span>
+                    <span class="text-brand-muted text-sm">WordPress • SEO • GEO</span>
+                </div>
+                <h1 class="font-display text-5xl md:text-7xl font-bold leading-tight mb-6">
+                    <span class="gradient-text">Analytical Dashboard</span><br>
+                    <span class="text-brand-accent">for SEO & GEO</span>
+                </h1>
+                <p class="text-brand-muted text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
+                    A comprehensive analytics infrastructure built for a high-traffic WordPress platform, 
+                    integrating real-time SEO monitoring with Generative Engine Optimization (GEO) tracking 
+                    to dominate both traditional search and AI-driven discovery.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <div class="flex items-center gap-2 px-4 py-2 bg-brand-surface rounded-lg border border-brand-border">
+                        <div class="w-2 h-2 bg-brand-green rounded-full geo-pulse"></div>
+                        <span class="text-sm text-brand-muted">Live Data</span>
+                    </div>
+                    <div class="flex items-center gap-2 px-4 py-2 bg-brand-surface rounded-lg border border-brand-border">
+                        <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        <span class="text-sm text-brand-muted">+340% Organic Growth</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics Overview -->
+    <section id="overview" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="metric-card rounded-2xl p-6 scroll-reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-brand-muted text-sm">Organic Traffic</span>
+                        <div class="w-8 h-8 bg-brand-green/10 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-brand-accent mb-1">2.4M</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-brand-green text-sm font-medium">+127%</span>
+                        <span class="text-brand-muted text-xs">vs last quarter</span>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-6 scroll-reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-brand-muted text-sm">GEO Visibility</span>
+                        <div class="w-8 h-8 bg-brand-purple/10 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-brand-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-brand-accent mb-1">89.3%</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-brand-green text-sm font-medium">+45.2%</span>
+                        <span class="text-brand-muted text-xs">AI citation rate</span>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-6 scroll-reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-brand-muted text-sm">Core Web Vitals</span>
+                        <div class="w-8 h-8 bg-brand-blue/10 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-brand-accent mb-1">98/100</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-brand-green text-sm font-medium">Excellent</span>
+                        <span class="text-brand-muted text-xs">PageSpeed Score</span>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-6 scroll-reveal">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-brand-muted text-sm">Keyword Rankings</span>
+                        <div class="w-8 h-8 bg-brand-orange/10 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-brand-accent mb-1">12.8K</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-brand-green text-sm font-medium">Top 3 Positions</span>
+                        <span class="text-brand-muted text-xs">+2,340 keywords</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="scroll-reveal mb-12">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-brand-accent mb-4">Analytics Dashboard</h2>
+                <p class="text-brand-muted max-w-2xl">Real-time monitoring of SEO performance, GEO metrics, and technical health indicators.</p>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Traffic Chart -->
+                <div class="lg:col-span-2 chart-container rounded-2xl p-6 scroll-reveal">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-brand-accent font-semibold mb-1">Traffic Overview</h3>
+                            <p class="text-brand-muted text-sm">Organic vs Direct vs Referral</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1 text-xs bg-brand-surface-light rounded-lg text-brand-accent border border-brand-border">7D</button>
+                            <button class="px-3 py-1 text-xs bg-brand-green/10 text-brand-green rounded-lg border border-brand-green/20">30D</button>
+                            <button class="px-3 py-1 text-xs bg-brand-surface-light rounded-lg text-brand-muted border border-brand-border">90D</button>
+                        </div>
+                    </div>
+                    <div style="height: 280px;">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- SEO Health Score -->
+                <div class="chart-container rounded-2xl p-6 scroll-reveal">
+                    <h3 class="text-brand-accent font-semibold mb-1">SEO Health Score</h3>
+                    <p class="text-brand-muted text-sm mb-6">Overall optimization status</p>
+                    <div class="flex items-center justify-center">
+                        <div class="relative w-48 h-48">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="96" cy="96" r="80" stroke="#1a1a1a" stroke-width="12" fill="none"/>
+                                <circle cx="96" cy="96" r="80" stroke="url(#scoreGradient)" stroke-width="12" fill="none"
+                                    stroke-dasharray="502" stroke-dashoffset="25" stroke-linecap="round"/>
+                                <defs>
+                                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#22c55e"/>
+                                        <stop offset="100%" style="stop-color:#3b82f6"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-4xl font-bold text-brand-accent">95</span>
+                                <span class="text-brand-muted text-sm">/100</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 space-y-3">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-brand-muted">On-Page SEO</span>
+                            <span class="text-brand-green font-medium">98%</span>
+                        </div>
+                        <div class="w-full bg-brand-surface rounded-full h-1.5">
+                            <div class="progress-bar h-1.5 rounded-full" style="width: 98%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-brand-muted">Technical SEO</span>
+                            <span class="text-brand-green font-medium">94%</span>
+                        </div>
+                        <div class="w-full bg-brand-surface rounded-full h-1.5">
+                            <div class="progress-bar h-1.5 rounded-full" style="width: 94%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-brand-muted">Content Quality</span>
+                            <span class="text-brand-blue font-medium">92%</span>
+                        </div>
+                        <div class="w-full bg-brand-surface rounded-full h-1.5">
+                            <div class="progress-bar h-1.5 rounded-full" style="width: 92%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GEO Performance -->
+                <div class="chart-container rounded-2xl p-6 scroll-reveal">
+                    <h3 class="text-brand-accent font-semibold mb-1">GEO Performance</h3>
+                    <p class="text-brand-muted text-sm mb-6">AI Engine Visibility</p>
+                    <div style="height: 200px;">
+                        <canvas id="geoChart"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div class="bg-brand-surface rounded-lg p-3 text-center">
+                            <div class="text-brand-purple font-bold text-lg">ChatGPT</div>
+                            <div class="text-brand-green text-sm">+67%</div>
+                        </div>
+                        <div class="bg-brand-surface rounded-lg p-3 text-center">
+                            <div class="text-brand-blue font-bold text-lg">Perplexity</div>
+                            <div class="text-brand-green text-sm">+45%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyword Rankings -->
+                <div class="chart-container rounded-2xl p-6 scroll-reveal">
+                    <h3 class="text-brand-accent font-semibold mb-1">Top Keywords</h3>
+                    <p class="text-brand-muted text-sm mb-4">Position tracking</p>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-brand-surface rounded-lg">
+                            <div>
+                                <div class="text-brand-accent text-sm font-medium">wordpress seo optimization</div>
+                                <div class="text-brand-muted text-xs">Vol: 14.8K</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-brand-green font-bold">#1</span>
+                                <svg class="w-3 h-3 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-brand-surface rounded-lg">
+                            <div>
+                                <div class="text-brand-accent text-sm font-medium">geo implementation</div>
+                                <div class="text-brand-muted text-xs">Vol: 8.2K</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-brand-green font-bold">#2</span>
+                                <svg class="w-3 h-3 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-brand-surface rounded-lg">
+                            <div>
+                                <div class="text-brand-accent text-sm font-medium">technical seo audit</div>
+                                <div class="text-brand-muted text-xs">Vol: 22.1K</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-brand-green font-bold">#3</span>
+                                <svg class="w-3 h-3 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-brand-surface rounded-lg">
+                            <div>
+                                <div class="text-brand-accent text-sm font-medium">ai search optimization</div>
+                                <div class="text-brand-muted text-xs">Vol: 5.6K</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-brand-blue font-bold">#5</span>
+                                <svg class="w-3 h-3 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Web Vitals -->
+                <div class="lg:col-span-2 chart-container rounded-2xl p-6 scroll-reveal">
+                    <h3 class="text-brand-accent font-semibold mb-1">Core Web Vitals</h3>
+                    <p class="text-brand-muted text-sm mb-6">Performance metrics over time</p>
+                    <div style="height: 200px;">
+                        <canvas id="vitalsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Details -->
+    <section class="py-16 px-6 bg-brand-charcoal/30">
+        <div class="max-w-7xl mx-auto">
+            <div class="scroll-reveal mb-12">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-brand-accent mb-4">Implementation Stack</h2>
+                <p class="text-brand-muted max-w-2xl">Technologies and methodologies used to build this analytics infrastructure.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="metric-card rounded-2xl p-8 scroll-reveal">
+                    <div class="w-12 h-12 bg-brand-blue/10 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    </div>
+                    <h3 class="text-brand-accent font-semibold text-lg mb-3">WordPress Architecture</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed mb-4">Custom theme development with headless CMS capabilities, optimized database queries, and intelligent caching layers.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">PHP 8.2</span>
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">React</span>
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">GraphQL</span>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-8 scroll-reveal">
+                    <div class="w-12 h-12 bg-brand-green/10 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h3 class="text-brand-accent font-semibold text-lg mb-3">SEO Infrastructure</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed mb-4">Schema.org structured data, automated XML sitemaps, canonical management, and real-time rank tracking integration.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">Schema JSON-LD</span>
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">SEMrush API</span>
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">Ahrefs</span>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-8 scroll-reveal">
+                    <div class="w-12 h-12 bg-brand-purple/10 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-6 h-6 text-brand-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="text-brand-accent font-semibold text-lg mb-3">GEO Optimization</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed mb-4">AI-readable content structuring, entity optimization, citation building, and generative engine visibility tracking.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">NLP Processing</span>
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">Entity Graph</span>
+                        <span class="px-2 py-1 text-xs bg-brand-surface rounded text-brand-muted border border-brand-border">Vector DB</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="scroll-reveal mb-12">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-brand-accent mb-4">Impact & Results</h2>
+                <p class="text-brand-muted max-w-2xl">Measurable outcomes from the SEO & GEO implementation.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="chart-container rounded-2xl p-8 scroll-reveal">
+                    <h3 class="text-brand-accent font-semibold mb-6">Before vs After</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-brand-muted">Organic Sessions</span>
+                                <span class="text-brand-accent">+340%</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="flex-1 bg-brand-surface rounded-full h-3">
+                                    <div class="bg-brand-muted h-3 rounded-full" style="width: 22%"></div>
+                                </div>
+                                <span class="text-brand-muted text-sm w-16">Before</span>
+                            </div>
+                            <div class="flex items-center gap-4 mt-2">
+                                <div class="flex-1 bg-brand-surface rounded-full h-3">
+                                    <div class="progress-bar h-3 rounded-full" style="width: 100%"></div>
+                                </div>
+                                <span class="text-brand-green text-sm w-16 font-medium">After</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-brand-muted">Page Load Speed</span>
+                                <span class="text-brand-accent">-78%</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="flex-1 bg-brand-surface rounded-full h-3">
+                                    <div class="bg-brand-orange h-3 rounded-full" style="width: 85%"></div>
+                                </div>
+                                <span class="text-brand-muted text-sm w-16">4.2s</span>
+                            </div>
+                            <div class="flex items-center gap-4 mt-2">
+                                <div class="flex-1 bg-brand-surface rounded-full h-3">
+                                    <div class="progress-bar h-3 rounded-full" style="width: 18%"></div>
+                                </div>
+                                <span class="text-brand-green text-sm w-16 font-medium">0.9s</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-brand-muted">Bounce Rate</span>
+                                <span class="text-brand-accent">-45%</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="flex-1 bg-brand-surface rounded-full h-3">
+                                    <div class="bg-brand-orange h-3 rounded-full" style="width: 72%"></div>
+                                </div>
+                                <span class="text-brand-muted text-sm w-16">68%</span>
+                            </div>
+                            <div class="flex items-center gap-4 mt-2">
+                                <div class="flex-1 bg-brand-surface rounded-full h-3">
+                                    <div class="progress-bar h-3 rounded-full" style="width: 40%"></div>
+                                </div>
+                                <span class="text-brand-green text-sm w-16 font-medium">37%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container rounded-2xl p-8 scroll-reveal">
+                    <h3 class="text-brand-accent font-semibold mb-6">Traffic Sources Breakdown</h3>
+                    <div style="height: 250px;">
+                        <canvas id="sourcesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contact" class="py-20 px-6">
+        <div class="max-w-4xl mx-auto text-center scroll-reveal">
+            <h2 class="font-display text-4xl md:text-5xl font-bold text-brand-accent mb-6">Ready to Optimize?</h2>
+            <p class="text-brand-muted text-lg mb-8 max-w-2xl mx-auto">
+                Let's build an analytics infrastructure that drives real results for your WordPress platform.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#chart" class="px-8 py-4 bg-brand-accent text-brand-dark font-semibold rounded-full hover:bg-white transition-all transform hover:scale-105" data-action="chat">
+                    Start a Conversation
+                </a>
+                <a href="/work" class="px-8 py-4 border border-brand-border text-brand-accent font-semibold rounded-full hover:bg-brand-surface transition-all">
+                    View All Work
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border py-8 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="font-display font-bold">Marshall</div>
+            <div class="text-brand-muted text-sm">Full-Stack Web Developer • Jersey City, NJ</div>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-brand-muted hover:text-brand-accent transition-colors">Home</a>
+                <a href="https://www.linkedin.com/in/mkapfudza" target="_blank" class="text-brand-muted hover:text-brand-accent transition-colors">LinkedIn</a>
+                <a href="https://github.com/marshall-kapfudza" target="_blank" class="text-brand-muted hover:text-brand-accent transition-colors">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+        // Traffic Chart - Fixed with proper responsive settings
+        const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+        new Chart(trafficCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+                datasets: [{
+                    label: 'Organic',
+                    data: [42000, 45000, 48000, 52000, 58000, 65000, 72000, 81000],
+                    borderColor: '#22c55e',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#22c55e',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2
+                }, {
+                    label: 'Direct',
+                    data: [18000, 19000, 19500, 21000, 22000, 23500, 24000, 25500],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2
+                }, {
+                    label: 'Referral',
+                    data: [12000, 12500, 13000, 14000, 15000, 16000, 17500, 19000],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#8b5cf6',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { 
+                            color: '#888888', 
+                            usePointStyle: true, 
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#e8e8e8',
+                        bodyColor: '#888888',
+                        borderColor: '#2a2a2a',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { 
+                            color: '#1a1a1a',
+                            drawBorder: false
+                        },
+                        ticks: { 
+                            color: '#888888',
+                            callback: function(value) {
+                                return value >= 1000 ? (value/1000) + 'K' : value;
+                            }
+                        },
+                        border: { display: false }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#888888' },
+                        border: { display: false }
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        });
+
+        // GEO Chart - Fixed doughnut with proper sizing
+        const geoCtx = document.getElementById('geoChart').getContext('2d');
+        new Chart(geoCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['ChatGPT', 'Perplexity', 'Claude', 'Gemini', 'Other'],
+                datasets: [{
+                    data: [35, 25, 20, 12, 8],
+                    backgroundColor: ['#22c55e', '#3b82f6', '#8b5cf6', '#f97316', '#666666'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { 
+                            color: '#888888', 
+                            usePointStyle: true, 
+                            padding: 15, 
+                            font: { size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#e8e8e8',
+                        bodyColor: '#888888',
+                        borderColor: '#2a2a2a',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Vitals Chart - Fixed bar chart
+        const vitalsCtx = document.getElementById('vitalsChart').getContext('2d');
+        new Chart(vitalsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['LCP', 'FID', 'CLS', 'FCP', 'TTFB', 'INP'],
+                datasets: [{
+                    label: 'Before',
+                    data: [2.8, 180, 0.25, 1.9, 680, 320],
+                    backgroundColor: '#666666',
+                    borderRadius: 4,
+                    borderSkipped: false
+                }, {
+                    label: 'After',
+                    data: [0.9, 45, 0.02, 0.6, 120, 85],
+                    backgroundColor: '#22c55e',
+                    borderRadius: 4,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { 
+                            color: '#888888', 
+                            usePointStyle: true, 
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#e8e8e8',
+                        bodyColor: '#888888',
+                        borderColor: '#2a2a2a',
+                        borderWidth: 1,
+                        padding: 10
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { 
+                            color: '#1a1a1a',
+                            drawBorder: false
+                        },
+                        ticks: { color: '#888888' },
+                        border: { display: false }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#888888' },
+                        border: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Sources Chart - Fixed polar area
+        const sourcesCtx = document.getElementById('sourcesChart').getContext('2d');
+        new Chart(sourcesCtx, {
+            type: 'polarArea',
+            data: {
+                labels: ['Organic', 'Direct', 'Social', 'Referral', 'Email', 'AI'],
+                datasets: [{
+                    data: [45, 20, 12, 10, 8, 5],
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.7)',
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(139, 92, 246, 0.7)',
+                        'rgba(249, 115, 22, 0.7)',
+                        'rgba(236, 72, 153, 0.7)',
+                        'rgba(6, 182, 212, 0.7)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#111111'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { 
+                            color: '#888888', 
+                            usePointStyle: true, 
+                            padding: 12, 
+                            font: { size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#e8e8e8',
+                        bodyColor: '#888888',
+                        borderColor: '#2a2a2a',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.raw + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    r: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { 
+                            display: false, 
+                            backdropColor: 'transparent' 
+                        },
+                        pointLabels: {
+                            display: true,
+                            centerPointLabels: true,
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Smooth scroll function for anchor links
+        function smoothScrollTo(targetId) {
+            const target = document.getElementById(targetId);
+            if (!target) return;
+
+            const navHeight = document.querySelector('nav').offsetHeight;
+            const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight - 20;
+
+            window.scrollTo({
+                top: targetPosition,
+                behavior: 'smooth'
+            });
+        }
+
+        // Handle all anchor clicks globally
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+
+                const targetId = href.substring(1);
+                const target = document.getElementById(targetId);
+
+                if (target) {
+                    e.preventDefault();
+                    smoothScrollTo(targetId);
+                }
+            });
+        });
+    </script>
+    <!-- Chat Widget -->
+    <script src="../js/marshall-chart-widget.js"></script>
+</body>
+</html>
