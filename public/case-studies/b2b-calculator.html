@@ -455,7 +455,7 @@
       flex-shrink: 0;
       font-size: 1.5rem;
       line-height: 2rem;
-      font-style: italic;
+      /* font-style: italic; */
       letter-spacing: 0.025em;
       font-family: Cormorant Garamond, serif;
     }
@@ -538,22 +538,84 @@
   <!-- Schema Markup -->
   <script type="application/ld+json">
   {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    "name": "B2B Cost Savings Calculator",
-    "author": {
-      "@type": "Person",
-      "name": "Marshall Kapfudza",
-      "url": "https://marshallkapfudza.com"
-    },
-    "description": "Vue.js-powered cost savings calculator integrated into WordPress for a B2B food manufacturing client",
-    "url": "https://marshallkapfudza.com/case-studies/b2b-calculator",
-    "datePublished": "2024-03-15",
-    "about": {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Integrating Vue.js into WordPress to Build a High-Converting Cost Calculator",
+  "name": "Case Study: B2B Cost Savings Calculator",
+  "description": "How a Vue.js 3 reactive cost savings calculator was embedded into WordPress for a B2B food manufacturer, increasing qualified leads by 40%, accelerating the sales cycle 3x, and generating 12K+ monthly uses — without rebuilding the CMS.",
+  "url": "https://www.marshallkapfudza.com/case-studies/b2b-calculator",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://www.marshallkapfudza.com/case-studies/b2b-calculator"
+  },
+  "datePublished": "2024-03-15",
+  "dateModified": "2024-03-15",
+  "author": {
+    "@type": "Person",
+    "name": "Marshall Kapfudza",
+    "url": "https://www.marshallkapfudza.com",
+    "jobTitle": "Full-Stack Developer",
+    "description": "Specialist in integrating modern JavaScript frameworks (Vue.js) into WordPress and other CMS platforms for B2B interactive tools.",
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Marshall Kapfudza",
+    "url": "https://www.marshallkapfudza.com"
+  },
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://www.marshallkapfudza.com/path-to-your-og-or-case-study-image.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "keywords": [
+    "Vue.js WordPress integration",
+    "B2B cost savings calculator",
+    "Vue.js 3 Composition API",
+    "WordPress shortcode interactive tool",
+    "B2B lead generation calculator",
+    "Pinia state management",
+    "Vite WordPress",
+    "reactive calculator Vue"
+  ],
+  "about": [
+    {
       "@type": "Thing",
       "name": "Vue.js WordPress Integration"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "B2B Cost Savings Calculator",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web"
+    },
+    {
+      "@type": "Thing",
+      "name": "B2B SaaS Lead Generation"
     }
-  }
+  ],
+  "mentions": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Vue.js",
+      "version": "3"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "WordPress"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Vite"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Pinia"
+    }
+  ],
+  "articleSection": "Case Study",
+  "inLanguage": "en-US"
+}
   </script>
 <!-- <base target="_blank"> -->
 <!-- Favicon -->
@@ -571,14 +633,16 @@
     </script>
 </head>
 <body>
+  <!-- In your HTML/JSX -->
+  <div id="marshall-chat"></div>
   <!-- Navigation -->
   <nav class="mk-nav">
     <div class="mk-nav-container">
-      <a href="/" class="mk-nav-logo font-serif text-2xl italic tracking-wide opacity-0 animate-fade-in">M.K.</a>
+      <a href="/" class="mk-nav-logo font-serif text-2xl italic tracking-wide opacity-0 animate-fade-in">Marshall.</a>
       <div class="mk-nav-links">
         <a href="/">Home</a>
         <a href="/case-studies">Case Studies</a>
-        <a href="mailto:marshall02k@gmail.com">Contact</a>
+        <a href="#contact">Contact</a>
       </div>
       <button class="mk-nav-toggle" aria-label="Toggle menu">☰</button>
     </div>
@@ -909,13 +973,13 @@ function handle_lead_submission($request) {
     </section>
 
     <!-- CTA -->
-    <section class="cta-section">
+    <section class="cta-section" id="contact">
       <h2>Need Vue.js inside WordPress?</h2>
       <p>
         I specialize in integrating modern JavaScript frameworks into existing CMS platforms — 
         adding interactivity without disrupting your team's workflow.
       </p>
-      <a href="mailto:marshall02k@gmail.com?subject=Project%20Inquiry%20-%20Vue%20WordPress%20Integration" class="cta-button">
+      <a href="#chat" class="cta-button" data-action="chat">
         Start a Conversation →
       </a>
     </section>
@@ -948,5 +1012,7 @@ function handle_lead_submission($request) {
       });
     });
   </script>
+  <!-- Chat Widget -->
+  <script src="../js/marshall-chart-widget.js"></script>
 </body>
 </html>
